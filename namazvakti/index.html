@@ -33,16 +33,51 @@
     .redirect-msg { color: #999; font-size: 13px; margin-top: 30px; }
   </style>
   <script>
+    // Basili A5 afisin QR'i bu sayfaya gelir (15 Ara 2026). Ziyaret "AFIS01"
+    // kampanya koduyla kaydedilir (kimseye puan yok, yalniz sayac); uygulama ilk
+    // acilista ayni cihaz sinyalleriyle eslesir (bkz. namaz_test
+    // functions/src/referral.ts CAMPAIGN_CODES ve davet/index.html).
     (function() {
       var ua = navigator.userAgent || navigator.vendor || window.opera;
       var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var isAndroid = /android/i.test(ua);
+      var platform = isIOS ? 'ios' : (isAndroid ? 'android' : 'other');
 
-      if (isIOS) {
-        window.location.href = 'https://apps.apple.com/app/id6759039673';
-      } else if (isAndroid) {
-        window.location.href = 'https://play.google.com/store/apps/details?id=com.bayramgulac.namazvakti';
+      function redirect() {
+        if (isIOS) {
+          window.location.href = 'https://apps.apple.com/app/id6759039673';
+        } else if (isAndroid) {
+          window.location.href = 'https://play.google.com/store/apps/details?id=com.bayramgulac.namazvakti';
+        }
       }
+      if (!isIOS && !isAndroid) return; // masaustu: sayma, butonlar gorunsun
+
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var payload = {
+        data: {
+          code: 'AFIS01',
+          screenW: Math.round(window.screen.width),
+          screenH: Math.round(window.screen.height),
+          lang: navigator.language || '',
+          tz: tz,
+          platform: platform,
+        },
+      };
+      var url = 'https://europe-west1-namaz-vaktim-f953f.cloudfunctions.net/logReferralClick';
+      var done = false;
+      function go() { if (done) return; done = true; redirect(); }
+      try {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          keepalive: true,
+        }).catch(function () {}).finally(go);
+      } catch (e) {
+        go();
+      }
+      setTimeout(go, 1500); // sunucu yavassa kullaniciyi bekletme
     })();
   </script>
 </head>
