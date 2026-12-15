@@ -54,7 +54,7 @@
 
       // Uygulamanin kendi linkleri ?src= tasir (src=app: kodsuz paylasim,
       // src=update: guncelle dugmesi) -> afis SAYILMAZ, dogrudan magazaya.
-      // Isaretsiz ziyaret = basili afisin QR'i (16 Ara 2026).
+      // Isaretsiz ziyaret = basili afisin QR'i (15 Ara 2026).
       var src = '';
       try { src = new URLSearchParams(window.location.search).get('src') || ''; } catch (e) {}
       if (src) { redirect(); return; }
